@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+import sys
+import tools.tmux_handler as tmux_handler
+import subprocess
+import time
+from pathlib import Path
+
+SESSION = "TempHumMon"
+SCRIPT_DIR = Path(__file__).resolve().parent
+
+
+def wait_for_session(session_name, timeout=5):
+    """Wait until a tmux session exists or timeout (seconds)."""
+    start = time.time()
+    while True:
+        result = subprocess.run(['tmux', 'has-session', '-t', session_name],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if result.returncode == 0:
+            print(f"Session {session_name} is ready.")
+            break
+        if time.time() - start > timeout:
+            raise RuntimeError(f"Session {session_name} did not start within {timeout}s")
+        time.sleep(0.1)
+
+
+if __name__ == "__main__":
+
+    if tmux_handler.check_tmux():
+        print(f"Running TempHumMon in tmux session '{SESSION}'...")
+
+        # Create session if it does not exist
+        result = subprocess.run(['tmux', 'has-session', '-t', SESSION],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if result.returncode != 0:
+            print("No existing tmux session found. Creating new session...")
+            subprocess.run(['tmux', 'new-session', '-d', '-s', SESSION, sys.executable, str(SCRIPT_DIR / 'MAIN.py'), 'tmux'], check=True)
+            #subprocess.run([sys.executable, str(SCRIPT_DIR / 'MAIN.py'), 'tmux'], check=True)
+            time.sleep(1)
+            wait_for_session(SESSION)
+
+        time.sleep(1)
+
+        # Set up panes for logs
+        subprocess.run(['tmux', 'split-window', '-v', '-t', SESSION, f"tail -f {SCRIPT_DIR / 'logs/mqtt_readout.log'}"], check=True)
+        subprocess.run(['tmux', 'split-window', '-h', '-t', SESSION, f"tail -f {SCRIPT_DIR / 'logs/Zigbee2MQTT.log'}"], check=True)
+
+        # Arrange panes in tiled layout
+        subprocess.run(['tmux', 'select-layout', '-t', SESSION, 'tiled'], check=True)
+
+        # Select the main pane for the Python process
+        subprocess.run(["tmux", "select-pane", "-t", f"{SESSION}:0.0"])
+
+        # Attach to session
+        subprocess.run(['tmux', 'attach', '-t', SESSION], check=True)
+
+    else:
+        print("tmux is not installed. Starting TempHumMon in the main process...")
+        subprocess.run([sys.executable, str(SCRIPT_DIR / 'TempHumMon.py')], check=True)

@@ -1,0 +1,6 @@
+devices = ["TEPX Lab", "Cleanroom", "Robot", "Dry cabinet"]
+
+[MQTT]
+    clientname = "pythonMQTTlistener"
+    host = "localhost"
+    basetopic = "zigbee2mqtt"
