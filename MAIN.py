@@ -57,7 +57,7 @@ def initiate_shutdown(logger, services):
 
 def heartbeat(interval=60):
     # TODO: Implement a heartbeat function to check if the processes are still running and restart them if necessary
-    pass
+    raise NotImplementedError("The heartbeat function has not been implemented yet.")
 
 
 if __name__=="__main__":
