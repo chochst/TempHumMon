@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 import sys
-import tools.tmux_handler as tmux_handler
+import scripts.tmux_handler as tmux_handler
 import subprocess
 import time
 from pathlib import Path

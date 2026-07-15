@@ -1,9 +1,9 @@
 
-import tools.logger_handler as logger_handler
-import tools.Zigbee2MQTT as Zigbee2MQTT
-import tools.mosquitto_handler as mosquitto_handler
-import tools.mqtt_readout as mqtt_readout
-import tools.tmux_handler as tmux_handler
+import logger_handler as logger_handler
+import Zigbee2MQTT as Zigbee2MQTT
+import mosquitto_handler as mosquitto_handler
+import mqtt_readout as mqtt_readout
+import tmux_handler as tmux_handler
 import asyncio
 import time
 import sys
