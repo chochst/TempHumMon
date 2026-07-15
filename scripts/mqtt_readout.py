@@ -1,4 +1,4 @@
-import logger_handler as logger_handler
+from . import logger_handler as logger_handler
 import asyncio
 import json
 from datetime import datetime
