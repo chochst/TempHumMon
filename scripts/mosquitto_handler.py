@@ -4,7 +4,7 @@ import sys, select, termios, tty
 import time
 import signal
 import os
-import tools.logger_handler as logger_handler
+import logger_handler as logger_handler
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent

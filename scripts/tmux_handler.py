@@ -1,7 +1,7 @@
 import subprocess
-import tools.Zigbee2MQTT as Zigbee2MQTT
-import tools.mosquitto_handler as mosquitto_handler
-import tools.mqtt_readout as mqtt_readout
+import Zigbee2MQTT as Zigbee2MQTT
+import mosquitto_handler as mosquitto_handler
+import mqtt_readout as mqtt_readout
 import os
 
 
