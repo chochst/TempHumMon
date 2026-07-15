@@ -1,4 +1,4 @@
-devices = ["TEPX Lab", "Cleanroom", "Robot", "Dry cabinet"]
+devices = ["TEPX Lab"]
 
 [MQTT]
     clientname = "pythonMQTTlistener"

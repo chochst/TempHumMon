@@ -42,7 +42,7 @@ if __name__ == "__main__":
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if result.returncode != 0:
             print("No existing tmux session found. Creating new session...")
-            subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "sh", "-c", f'{sys.executable} "-m" "scripts.main" tmux > ./logs/main.log 2>&1'], check=True)         # Error message in the case of a crash is saved in ./logs/main.log
+            subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "sh", "-c", f'{sys.executable} "-m" "scripts.main" tmux'], check=True)         # Error message in the case of a crash is saved in ./logs/main.log
             #subprocess.run([sys.executable, str(SCRIPT_DIR / 'MAIN.py'), 'tmux'], check=True)
             time.sleep(1)
             wait_for_session(SESSION)

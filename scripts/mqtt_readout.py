@@ -17,7 +17,7 @@ class MQTTReadout:
 
 
         self.configure(configfile)
-        self.outfile = str(parent_dir / "../sensordata.json")
+        self.outfile = str(parent_dir / "sensordata.json")
 
 
     def _create_on_message(self, outfile, lock):
