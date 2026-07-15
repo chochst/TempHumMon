@@ -3,6 +3,8 @@ set -e
 
 # Config
 SCRIPT_NAME="TempHumMon"
+PROJECT_NAME="$(basename "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)")"
+echo $PROJECT_NAME
 PYTHON_FILE="TempHumMon.py"
 INSTALL_PATH="/usr/local/bin/$SCRIPT_NAME"
 
@@ -18,7 +20,7 @@ python3 -m venv .venv
 sudo dnf install -y tmux
 
 # Run the Node.js setup script
-bash setup/setup_node.sh $SCRIPT_NAME
+bash setup/setup_node.sh $PROJECT_NAME
 
 # Make the Python script executable
 chmod +x "$PYTHON_FILE"
