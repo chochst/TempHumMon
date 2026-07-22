@@ -2,21 +2,38 @@
 
 A Python-based monitoring system for collecting air temperature, humidity, and pressure data using Zigbee sensors through Zigbee2MQTT and MQTT.
 
-## Prerequisites
+
+## Installation
+To set up an Access Point (AP), clone the repository on the desired machine. This setup process will be a walk through to a functioning TempHumMon AP.
+
+## Software Prerequisites
+This Software is designed for the Alma Linux OS. Other Red Hat Enterprise Linux based OS might work, but it is not guaranteed. Following packages have to be installed on the machine:
 
 - Python 3.9+
 - pnpm package manager
 - Mosquitto MQTT broker
 
 
-## Installation
+## Hardware setup
+This software is to be used with a SONOFF Zigbee 3.0 USB Dongle (ZBDongle-P or ZBDongle-E). To ensure actuality of the Dongles firmware, it is best to flash it first.
 
+An easy way would be to use the [Sonoff Dongle flasher]{https://dongle.sonoff.tech/sonoff-dongle-flasher/}. It is an online tool that handles everything from detecting the Dongle to flashing it. Due to limited USB Port access in some web browsers, Google Chrome might be used.
+
+
+## Software Setup
+To set up the environment, run in the installation folder:
 ```bash
 bash setup.sh
 ```
 
-During setup, Node.js and zigbee2mqtt is downloaded.
-The script is made globally executable.
+During setup, `Node.js` and `zigbee2mqtt` is downloaded and installed. `Node.js` is a JavaScript runtime environment that enables JavaScript code to be executed outside of a web browser and is used for `zigbee2mqtt`. `Zigbee2mqtt` is the bridge that manages creates the network with a ZigBeeDongle and connects the AP to the mqtt broker `mosquitto`.
+
+
+TempHumMon.py is also made globally executable and thus can be started anywhere.
+
+
+For the first start, run `TempHumMon` somewhere. A tmux session will start up and in the bottom pane a zigbee network will be initiated for the first time.
+
 
 ## Usage
 
