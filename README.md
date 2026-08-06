@@ -5,9 +5,9 @@ A Python-based monitoring system for collecting air temperature, humidity, and p
 
 ## Prerequisites
 ### Hardware
-This software is to be used with a SONOFF Zigbee 3.0 USB Dongle (ZBDongle-P or ZBDongle-E, for example one like [this](https://sonoff.tech/products/sonoff-zigbee-3-0-usb-dongle-plus-zbdongle-e)).
+This software is to be used with a SONOFF Zigbee 3.0 USB Dongle (ZBDongle-P or ZBDongle-E, for example one like [this](https://sonoff.tech/products/sonoff-zigbee-3-0-usb-dongle-plus-zbdongle-e)) as the **Zigbee coordinator (ZC)**.
 
-By design the system works with one or multiple [Aqara Temperature and Humidity Sensors T1](https://www.aqara.com/en/product/temperature-and-humidity-sensor-t1/) but it should work with any temperature and humidity sensors with a Zigbee protocol capability.
+By design the system works with one or multiple [Aqara Temperature and Humidity Sensors T1](https://www.aqara.com/en/product/temperature-and-humidity-sensor-t1/) but it should work with any temperature and humidity sensors that are Zigbee compatible. These devices are the **Zigbee end devices (ZED)**.
 
 ### Software
 This Software is designed for the Alma Linux OS. Other Red Hat Enterprise Linux based OS might work, but it is not guaranteed. Following packages have to be installed on the machine:
@@ -17,18 +17,16 @@ This Software is designed for the Alma Linux OS. Other Red Hat Enterprise Linux 
 - Mosquitto MQTT broker
 
 
+
 ## Installation
-To set up an Access Point (AP), clone the repository on the desired machine. This setup process will be a walk through to a functioning TempHumMon AP.
+To set up an Access Point (AP) using a ZBDongle, clone the repository on the desired machine. This setup process will be a walk through to a functioning TempHumMon AP.
 
-
-
-## Hardware setup
+### Hardware setup
 To ensure that the Dongle has the latest Firmware, it is best to flash it first.
 
-An easy way would be to use the [Sonoff Dongle flasher]{https://dongle.sonoff.tech/sonoff-dongle-flasher/}. It is an online tool that handles everything from detecting the Dongle to flashing it. Due to limited USB Port access in some web browsers, Google Chrome might be used.
+An easy way would be to use the [Sonoff Dongle flasher](https://dongle.sonoff.tech/sonoff-dongle-flasher/). It is an online tool that handles everything from detecting the Dongle to flashing it. Due to limited USB Port access in some web browsers, Google Chrome might be used.
 
-
-## Software Setup
+### Software setup
 To set up the environment, run in the installation folder:
 ```bash
 bash setup.sh
@@ -40,7 +38,24 @@ During setup, `Node.js` and `zigbee2mqtt` is downloaded and installed. `Node.js`
 TempHumMon.py is also made globally executable and thus can be started anywhere.
 
 
-For the first start, run `TempHumMon` somewhere. A tmux session will start up and in the bottom pane a zigbee network will be initiated for the first time.
+#### Zigbee2MQTT
+For the first start, run `TempHumMon` somewhere. A tmux session will start up and at the bottom pane a zigbee network will be initiated for the first time. In the flurry of messages will be a localhost port link (most likely port 8080 or 1338) that leads to the onboarding page for the zigbee network.
+![Zigbee Onboarding page](./media/Zigbee2MQTT_Onboarding-general.png)
+*Onboarding page for the Zigbee network with the first few configuration selectors.*
+
+
+Usually, most of the settings are detected automatically if the Coordinator is plugged in. If not, select the correct Coordinator, then the rest should be adjusted automatically. For simple use, it is sufficient to leave the settings on default. For easiest possible network control it is recommended to enable the frontend under the "Frontend" settings.
+
+![Zigbee frontend enabled](./media/Zigbee2MQTT_Onboarding-frontend_enabled.png)
+*Enabling the frontend strongly simplifies the control of the network.*
+
+Clicking "Submit" at the bottom creates the Zigbee network. This network is saved in `TempHumMon/zigbee2mqtt` and will be activated each time `TempHumMon` is executed, i.e. the setup only has to be done once. If the setup is successful, the frontend is opened on port 8080 or the port that was selected during the onboarding.
+
+![Zigbee frontend](media/Zigbee2MQTT_frontend.png)
+*Zigbee network frontend after successful onboarding.*
+
+#### Device pairing
+To pair a new Zigbee device with the Coordinator using the frontend, both devices have to be set in pairing mode. For the coordinator, this can be done by clicking "Permit join" in the frontend, and the sensor, depending on the model, can be put in pairing mode by pressing the only button on the sensor for 5s.
 
 
 ## Usage
@@ -57,12 +72,21 @@ The system will automatically:
 
 **Save shutdown* is done with ```Ctrl+C```.
 
+### Configuration
+The configuration file `config.toml` is used by `mqtt_readout.py` to connect to the different mqtt topics to read out the data. The only thing that should be changed in this file are the devices. The names should be the same as the names in the Zigbee network. Those names can be seen in the frontend or in the Zigbee configuration file.
+
+#### Zigbee configuration
+Zigbee2MQTT creates a config file `TempHumMon/zigbee2mqtt/data/configuration.yaml`. This allows the configuration of the network without a frontend. One important setting is `frontend: endabled: true` as it enables the frontend without repeating the whole onboarding process.
+
 
 ## Data Output
 
 Sensor readings are stored in `sensordata.json` with timestamps. The log files in `logs/` contain detailed operation logs.
 
 ## Troubleshooting
+For troubleshooting it is helpful to understand the project architecture. The user should normally only interact with the green files.
+![TempHumMon roadmap](media/TempHumMon_roadmap.png)
+
 
 If anything does not work, in 95% of all cases there is an issue with the mosquitto port :1883 (port block). To check, run ```lsof -oi :1883```.
 If you see something like 
