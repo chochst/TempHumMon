@@ -2,6 +2,16 @@
 
 A Python-based monitoring system for collecting air temperature, humidity, and pressure data using [Zigbee](https://en.wikipedia.org/wiki/Zigbee) sensors through the Zigbee to [MQTT](https://mqtt.org/) bridge [Zigbee2MQTT](https://www.zigbee2mqtt.io/) and the open source MQTT broker [Eclipse Mosquitto](https://mosquitto.org/).
 
+Short installation guide:
+
+```bash
+git clone https://gitlab.cern.ch/psi/temphummon
+cd TempHumMon
+bash setup.sh
+TempHumMon
+```
+And then follow the steps for the [first run](#first-run).
+
 
 ## Prerequisites
 ### Hardware
@@ -19,7 +29,7 @@ This Software is designed for the Alma Linux OS. Other Red Hat Enterprise Linux 
 
 
 ## Installation
-To set up an Access Point (AP) using a ZBDongle, clone the repository on the desired machine. This setup process will be a walk through to a functioning TempHumMon AP.
+To set up an Zigbee network using a ZBDongle, clone the repository on the desired machine by running `git clone https://gitlab.cern.ch/psi/temphummon`. This setup process will be a walk through to a functioning TempHumMon AP.
 
 ### Hardware setup
 To ensure that the Dongle has the latest Firmware, it is best to flash it first.
@@ -38,7 +48,7 @@ During setup, `Node.js` and `zigbee2mqtt` is downloaded and installed. `Node.js`
 TempHumMon.py is also made globally executable and thus can be started anywhere.
 
 
-#### Zigbee2MQTT
+### First run
 For the first start, run `TempHumMon` somewhere. A tmux session will start up and at the bottom pane a zigbee network will be initiated for the first time. In the flurry of messages will be a localhost port link (most likely port 8080 or 1338) that leads to the onboarding page for the zigbee network.
 ![Zigbee Onboarding page](./media/Zigbee2MQTT_Onboarding-general.png)
 *Onboarding page for the Zigbee network with the first few configuration selectors.*
@@ -82,26 +92,31 @@ Zigbee2MQTT creates a config file `TempHumMon/zigbee2mqtt/data/configuration.yam
 ## Data Output
 
 Sensor readings are stored in `sensordata.json` with timestamps. The log files in `logs/` contain detailed operation logs.
+The output format for ```sensordata.json``` can be adjusted in ```tools/mosquitto_handler.py```.
+
 
 ## Troubleshooting
 For troubleshooting it is helpful to understand the project architecture. The user should normally only interact with the green files.
+
+
 ![TempHumMon roadmap](media/TempHumMon_roadmap.png)
 
+**No tmux session found**:
 
-If anything does not work, in 95% of all cases there is an issue with the mosquitto port :1883 (port block). To check, run ```lsof -oi :1883```.
-If you see something like 
+This error is most likely caused when the subprocess that is run by tmux (main.py) crashes. To find out which script crashed, check the logs.
+
+**Mosquitto port 1883 block**:
+
+The mosquitto handler should notice if there is already a mosquitto process running on port 1883. If there still is an issue with mosquitto, it is likely that port 1883 is already blocked. To check, run ```lsof -oi :1883```.
+If the output looks like 
 ```
 COMMAND       PID     USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
-MainThrea 2800248 cmspixel   19u  IPv6 80517919      0t0  TCP localhost:58778->localhost:mqtt (ESTABLISHED)
+MainThrea 2800248    <USER>  19u  IPv6 80517919      0t0  TCP localhost:58778->localhost:mqtt (ESTABLISHED)
 ```
 this is the case. You then have to kill this process with ```kill <PID>``` and try again.
 
-- **Sensors not reporting:** Push the button on the sensor once. This causes them to send data.
+
+Further issues are:
+- **Sensors not reporting:** Push the button on the sensor once. The Aqara sensors used in this project only send when the measured values change a certain amount and data cannot be requested by the coordinator.
 - **Connection issues:** Check Mosquitto and Zigbee2MQTT logs
 - **Permission errors:** Ensure proper permissions for USB devices (Zigbee dongle)
-
-
-## Contribution
-
-- The output for the ```sensordata.json``` file can be adjusted in ```tools/mosquitto_handler.py```
-
