@@ -1,12 +1,15 @@
 # Temperature and Humidity Monitoring System
 
-A Python-based monitoring system for collecting air temperature, humidity, and pressure data using Zigbee sensors through Zigbee2MQTT and MQTT.
+A Python-based monitoring system for collecting air temperature, humidity, and pressure data using [Zigbee](https://en.wikipedia.org/wiki/Zigbee) sensors through the Zigbee to [MQTT](https://mqtt.org/) bridge [Zigbee2MQTT](https://www.zigbee2mqtt.io/) and the open source MQTT broker [Eclipse Mosquitto](https://mosquitto.org/).
 
 
-## Installation
-To set up an Access Point (AP), clone the repository on the desired machine. This setup process will be a walk through to a functioning TempHumMon AP.
+## Prerequisites
+### Hardware
+This software is to be used with a SONOFF Zigbee 3.0 USB Dongle (ZBDongle-P or ZBDongle-E, for example one like [this](https://sonoff.tech/products/sonoff-zigbee-3-0-usb-dongle-plus-zbdongle-e)).
 
-## Software Prerequisites
+By design the system works with one or multiple [Aqara Temperature and Humidity Sensors T1](https://www.aqara.com/en/product/temperature-and-humidity-sensor-t1/) but it should work with any temperature and humidity sensors with a Zigbee protocol capability.
+
+### Software
 This Software is designed for the Alma Linux OS. Other Red Hat Enterprise Linux based OS might work, but it is not guaranteed. Following packages have to be installed on the machine:
 
 - Python 3.9+
@@ -14,8 +17,13 @@ This Software is designed for the Alma Linux OS. Other Red Hat Enterprise Linux 
 - Mosquitto MQTT broker
 
 
+## Installation
+To set up an Access Point (AP), clone the repository on the desired machine. This setup process will be a walk through to a functioning TempHumMon AP.
+
+
+
 ## Hardware setup
-This software is to be used with a SONOFF Zigbee 3.0 USB Dongle (ZBDongle-P or ZBDongle-E). To ensure actuality of the Dongles firmware, it is best to flash it first.
+To ensure that the Dongle has the latest Firmware, it is best to flash it first.
 
 An easy way would be to use the [Sonoff Dongle flasher]{https://dongle.sonoff.tech/sonoff-dongle-flasher/}. It is an online tool that handles everything from detecting the Dongle to flashing it. Due to limited USB Port access in some web browsers, Google Chrome might be used.
 
