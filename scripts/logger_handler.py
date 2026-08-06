@@ -26,7 +26,8 @@ def setup(name=__name__, filename="output.log", level=logging.DEBUG, verbose=Tru
         
     if os.path.exists(filename):
         newpath = os.path.join(*filename.split('/')[:-1], "archive", filename.split('/')[-1])
-        newname = newpath[:-4] + "_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S") + ".log"
+        newname = "/" +newpath[:-4] + "_" + datetime.datetime.now().strftime("%Y%m%d_%H%M%S") + ".log"
+        print(f"Archiving old log file {filename} to {newname}")
         os.makedirs(os.path.dirname(newname), exist_ok=True)
         os.rename(filename, newname)
 
