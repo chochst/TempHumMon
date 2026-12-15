@@ -41,18 +41,12 @@ def wait_for_session(session_name, timeout=15):
 
 if __name__ == "__main__":
 
-    import shutil
-
-    print("sys.executable:", sys.executable)
-    print("python3:", shutil.which("python3"))
-
     publisher_active = check_publisher()
     pub_PID = None
     if not publisher_active:
-        pub_proc = subprocess.Popen([sys.executable, "scripts/sensor_publisher.py"],
+        pub_proc = subprocess.Popen([sys.executable, "-m", "scripts.sensor_publisher"],
+        cwd=SCRIPT_DIR,
         stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
         start_new_session=True
         )
         pub_PID = pub_proc.pid

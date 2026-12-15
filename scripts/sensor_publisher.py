@@ -12,7 +12,7 @@ def on_connect(client, flags, rc, properties):
 
 
 async def main():
-    client = Client("sensor_publisher")
+    client = Client("sensor_publisher-cleanroom")
     client.on_connect = on_connect
 
     await client.connect(BROKER, port=1883, keepalive=60)
