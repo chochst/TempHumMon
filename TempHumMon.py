@@ -39,6 +39,19 @@ def wait_for_session(session_name, retry=5, timeout=15):
 
 if __name__ == "__main__":
 
+    publisher_active = check_publisher()
+    if not publisher_active:
+        subprocess.Popen([sys.executable, "scripts.sensor_publisher.py"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True
+        )
+
+    else:
+        print("Detected running instance of sensor_publisher.py. Will not start another one.")
+
+
     if tmux_handler.check_tmux():
         print(f"Running TempHumMon in tmux session '{SESSION}'...")
 
@@ -71,15 +84,3 @@ if __name__ == "__main__":
         print("tmux is not installed. Starting TempHumMon in the main process...")
         subprocess.run([sys.executable, str(SCRIPT_DIR / 'TempHumMon.py')], check=True)
 
-    
-    publisher_active = check_publisher()
-    if not publisher_active:
-        subprocess.Popen([sys.executable, "scripts.sensor_publisher.py"],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True
-        )
-
-    else:
-        print("Detected running instance of sensor_publisher.py. Will not start another one.")
