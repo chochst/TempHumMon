@@ -8,6 +8,16 @@ sudo dnf install -y curl git make gcc gcc-c++ systemd-devel
 curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash -
 sudo dnf install -y nodejs
 
+# Install corepack if not alreadz available
+if ! command -v corepack >/dev/null 2>&1; then
+    sudo npm install -g corepack
+fi
+
+# Ensure local binarz directorz exists and is in PATH
+mkdir -p "$HOME/.local/bin"
+export PATH="$HOME/.local/bin:$PATH"
+
+
 # Enable Corepack (pnpm/yarn support)
 corepack enable --install-directory ~/.local/bin
 corepack prepare pnpm@latest --activate
