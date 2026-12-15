@@ -47,6 +47,8 @@ if __name__ == "__main__":
         pub_proc = subprocess.Popen([sys.executable, "-m", "scripts.sensor_publisher"],
         cwd=SCRIPT_DIR,
         stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
         start_new_session=True
         )
         pub_PID = pub_proc.pid
@@ -80,8 +82,8 @@ if __name__ == "__main__":
             subprocess.run(
                 cmd,
                 cwd=SCRIPT_DIR,
-                capture_output=False,
-                text=True
+                stderr=subprocess.DEVNULL,
+                stdin=subprocess.DEVNULL
             )
 
             time.sleep(1)
