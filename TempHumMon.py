@@ -11,6 +11,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 MAIN_DIR = str(SCRIPT_DIR / 'scripts/main.py')
 print(MAIN_DIR)
 
+
+def check_publisher():
+    return subprocess.run(["pgrep", "-f", "sensor_publisher"], stdout=subprocess.DEVNULL).returncode == 0
+
+
 def wait_for_session(session_name, retry=5, timeout=15):
     """Wait until a tmux session exists or timeout (seconds)."""
     start = time.time()
@@ -65,3 +70,16 @@ if __name__ == "__main__":
     else:
         print("tmux is not installed. Starting TempHumMon in the main process...")
         subprocess.run([sys.executable, str(SCRIPT_DIR / 'TempHumMon.py')], check=True)
+
+    
+    launch_publisher = check_publisher()
+    if launch_publisher:
+        subprocess.Popen([sys.executable, "scripts.sensor_publisher.py"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True
+        )
+
+    else:
+        print("Detected running instance of sensor_publisher.py. Will not start another one.")
