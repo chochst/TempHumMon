@@ -40,13 +40,13 @@ if __name__ == "__main__":
 
     publisher_active = check_publisher()
     if not publisher_active:
-        proc = subprocess.Popen([sys.executable, "scripts/sensor_publisher.py"],
+        pub_proc = subprocess.Popen([sys.executable, "scripts/sensor_publisher.py"],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         start_new_session=True
         )
-        print("Successfully started sensor_publisher.py")
+        print(f"Successfully started sensor_publisher.py at PID {pub_proc.pid}")
 
     else:
         print("Detected running instance of sensor_publisher.py. Will not start another one.")
