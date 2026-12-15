@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/env python
 
 import sys
 import scripts.tmux_handler as tmux_handler
@@ -15,38 +15,48 @@ def check_publisher():
     return subprocess.run(["pgrep", "-f", "sensor_publisher"], stdout=subprocess.DEVNULL).returncode == 0
 
 
-def wait_for_session(session_name, retry=5, timeout=15):
-    """Wait until a tmux session exists or timeout (seconds)."""
+def wait_for_session(session_name, timeout=15):
+    """Wait until a tmux session exists or timeout."""
+
     start = time.time()
-    retry_time = retry
-    while True:
-        #r = subprocess.run(['tmux', 'list-sessions'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        #print(f"Current tmux sessions: {r.stdout.decode().strip()}")
-        result = subprocess.run(['tmux', 'has-session', '-t', session_name],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    while time.time() - start < timeout:
+
+        result = subprocess.run(
+            ['tmux', 'has-session', '-t', session_name],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
+
         if result.returncode == 0:
             print(f"Session {session_name} is ready.")
-            break
-        if time.time() - start > retry_time:
-            print(f"Session {session_name} not found after {retry}s. Retrying initiation...")
-            subprocess.run(['tmux', 'new-session', '-d', '-s', session_name, sys.executable, str(SCRIPT_DIR / 'scripts/main.py'), 'tmux'], check=True)
-            retry_time += retry
-        if time.time() - start > timeout:
-            raise RuntimeError(f"Session {session_name} did not start within {timeout}s. Check the logs for errors.")
+            return True
+
         time.sleep(0.1)
+
+    raise RuntimeError(
+        f"Session {session_name} did not start within {timeout}s."
+    )
 
 
 if __name__ == "__main__":
 
+    import shutil
+
+    print("sys.executable:", sys.executable)
+    print("python3:", shutil.which("python3"))
+
     publisher_active = check_publisher()
+    pub_PID = None
     if not publisher_active:
         pub_proc = subprocess.Popen([sys.executable, "scripts/sensor_publisher.py"],
         stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
         start_new_session=True
         )
-        print(f"Successfully started sensor_publisher.py at PID {pub_proc.pid}")
+        pub_PID = pub_proc.pid
+        print(f"Successfully started sensor_publisher.py at PID {pub_PID}")
 
     else:
         print("Detected running instance of sensor_publisher.py. Will not start another one.")
@@ -60,8 +70,26 @@ if __name__ == "__main__":
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if result.returncode != 0:
             print("No existing tmux session found. Creating new session...")
-            subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "sh", "-c", f'{sys.executable} "-m" "scripts.main" tmux'], check=True)         # Error message in the case of a crash is saved in ./logs/main.log
-            #subprocess.run([sys.executable, str(SCRIPT_DIR / 'MAIN.py'), 'tmux'], check=True)
+            # Error message in the case of a crash is saved in ./logs/main.log
+            cmd = [
+                "tmux", "new-session",
+                "-d",
+                "-s", SESSION,
+                "python3",
+                "-m", "scripts.main",
+                "--tmux"
+            ]
+
+            if pub_PID is not None:
+                cmd.extend(["--pub_PID", str(pub_PID)])
+
+            subprocess.run(
+                cmd,
+                cwd=SCRIPT_DIR,
+                capture_output=True,
+                text=True
+            )
+
             time.sleep(1)
             wait_for_session(SESSION)
 
@@ -82,5 +110,9 @@ if __name__ == "__main__":
 
     else:
         print("tmux is not installed. Starting TempHumMon in the main process...")
-        subprocess.run([sys.executable, str(SCRIPT_DIR / 'TempHumMon.py')], check=True)
 
+        cmd = [sys.executable, "-m", "scripts.main"]
+        if pub_PID is not None:
+            cmd.extend(["--pub_PID", str(pub_PID)])
+
+        subprocess.run(cmd, cwd=SCRIPT_DIR, check=True)

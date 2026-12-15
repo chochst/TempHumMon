@@ -3,20 +3,38 @@ from . import Zigbee2MQTT as Zigbee2MQTT
 from . import mosquitto_handler as mosquitto_handler
 from . import mqtt_readout as mqtt_readout
 import os
+import shutil
 
 
 def tmux(cmd):
     """Run a tmux command"""
     subprocess.run(f"tmux {cmd}", shell=True, check=True)
 
+
 def check_tmux():
-    #  Check if tmux is installed on this computer
-    try:
-        subprocess.run(['tmux', '-V'], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        return True
-    except subprocess.CalledProcessError:
+    # Check whether tmux is installed and accessible
+    if shutil.which("tmux") is None:
+        print("tmux executable not found in PATH.")
         return False
-    
+
+    try:
+        result = subprocess.run(
+            ["tmux", "-V"],
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
+
+        if result.returncode == 0:
+            print(f"Detected tmux: {result.stdout.strip()}")
+            return True
+
+        print(f"tmux returned error: {result.stderr}")
+        return False
+
+    except (subprocess.SubprocessError, OSError) as e:
+        print(f"Could not execute tmux: {e}")
+        return False
 
 def session_exists(name):
     """Check if tmux session exists"""

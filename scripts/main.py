@@ -8,12 +8,23 @@ import asyncio
 import time
 import sys
 from pathlib import Path
+import argparse
+import psutil
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="TempHumMon subservice handler")
+
+    parser.add_argument("--tmux", action="store_true")
+    parser.add_argument("--pub_PID", type=int, default=None)
+
+    return parser.parse_args()
+
 
 SCRIPT_DIR = Path(__file__).resolve().parent.parent
 
 
-def setup(logger):
-    if len(sys.argv) > 1 and sys.argv[1] == "tmux":
+def setup(logger, args):
+    if args.tmux:
         verbose = False
         logger.info("Running in tmux mode. Starting services with tmux handler...")
     else:
@@ -30,7 +41,7 @@ def setup(logger):
     return Dongle, MHandler, MQTTReader
 
 
-async def run(logger, services):
+async def run(logger, services, args):
     logger.info("Starting services...")
 
     for service in services:
@@ -41,13 +52,20 @@ async def run(logger, services):
     logger.info("All services started successfully.")
 
 
-def initiate_shutdown(logger, services):
+def initiate_shutdown(logger, services, args):
     logger.info("Shutting down services...")
 
+    # Every service is shut down
     for service in services:
         logger.info(f"Shutting down {service.__class__.__name__}...")
         service.shutdown()
         logger.info(f"{service.__class__.__name__} shut down successfully.")
+
+    # Gracefully kill the publisher
+    if args.pub_PID is not None:
+        process = psutil.Process(args.pub_PID)
+        process.terminate()
+        logger.info(f"sensor_publisher.py with PID {args.pub_PID} terminated successfully.")
 
     logger.info("All services shut down successfully. Exiting. Have a great day!")
 
@@ -55,9 +73,10 @@ def initiate_shutdown(logger, services):
     tmux_handler.shutdown(logger)
 
 
-def heartbeat(interval=60):
+def heartbeat(args, interval=60):
     # TODO: Implement a heartbeat function to check if the processes are still running and restart them if necessary
-    raise NotImplementedError("The heartbeat function has not been implemented yet.")
+    pass
+    #raise NotImplementedError("The heartbeat function has not been implemented yet.")
 
 
 if __name__=="__main__":
@@ -66,24 +85,27 @@ if __name__=="__main__":
     logger = logger_handler.setup(name="MAIN", filename=LOGGER_FILENAME)
     logger.info("Starting MQTT readout script")
     logger.info(f"Logger at {LOGGER_FILENAME}")
-    Dongle, MHandler, MQTTReader = setup(logger)
+
+    args = parse_args()
+
+    Dongle, MHandler, MQTTReader = setup(logger, args)
 
     try:
-        asyncio.run(run(logger, [MHandler, Dongle, MQTTReader]))
+        asyncio.run(run(logger, [MHandler, Dongle, MQTTReader], args))
 
         while True:
-            heartbeat()
+            heartbeat(args)
             time.sleep(1)
 
     except KeyboardInterrupt:
         logger.info("====== Shutdown initiated by user ======")
-        initiate_shutdown(logger, [Dongle, MHandler, MQTTReader])
+        initiate_shutdown(logger, [Dongle, MHandler, MQTTReader], args)
         logger.info("Shutdown completed successfully. Have a nice day!")
 
 
     except Exception as e:
         logger.error(f"An error occurred: {e}")
         logger.info("Attempting to shut down processes before exiting...")
-        initiate_shutdown(logger, [Dongle, MHandler, MQTTReader])
+        initiate_shutdown(logger, [Dongle, MHandler, MQTTReader], args)
         logger.info("Shutdown completed successfully. Have a nice day!")
 
