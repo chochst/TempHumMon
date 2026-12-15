@@ -9,7 +9,7 @@ from pathlib import Path
 SESSION = "TempHumMon"
 SCRIPT_DIR = Path(__file__).resolve().parent
 MAIN_DIR = str(SCRIPT_DIR / 'scripts/main.py')
-#print(MAIN_DIR)
+print(MAIN_DIR)
 
 def check_publisher():
     return subprocess.run(["pgrep", "-f", "sensor_publisher"], stdout=subprocess.DEVNULL).returncode == 0
@@ -75,7 +75,7 @@ if __name__ == "__main__":
                 "tmux", "new-session",
                 "-d",
                 "-s", SESSION,
-                "python3",
+                sys.executable,
                 "-m", "scripts.main",
                 "--tmux"
             ]
@@ -86,7 +86,7 @@ if __name__ == "__main__":
             subprocess.run(
                 cmd,
                 cwd=SCRIPT_DIR,
-                capture_output=True,
+                capture_output=False,
                 text=True
             )
 
