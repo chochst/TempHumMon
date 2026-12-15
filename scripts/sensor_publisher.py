@@ -1,33 +1,46 @@
-import paho.mqtt.client as mqtt
+import asyncio
 import json
-import time
+from gmqtt import Client
 
-# BROKER = "coldbox01.psi.ch"
+BROKER = "129.129.162.92"
 TOPIC = "labSensors"
 FILE_PATH = "/home/cmspixel/TempHumMon/sensordata.json"
-def on_connect(client, userdata, flags, rc):
+
+
+def on_connect(client, flags, rc, properties):
     print("Connected with result code:", rc)
-client = mqtt.Client()
-client.on_connect = on_connect
-client.connect("129.129.162.92", 1883, 60)
-client.loop_start()
 
-print("Publisher started")
 
-with open(FILE_PATH, "r") as f:
-    f.seek(0, 2)  # 🔥 go to end (like tail -f)
+async def main():
+    client = Client("sensor_publisher")
+    client.on_connect = on_connect
 
-    while True:
-        line = f.readline()
+    await client.connect(BROKER, port=1883, keepalive=60)
 
-        if not line:
-            time.sleep(1)
-            continue
+    print("Publisher started")
 
-        try:
-            data = json.loads(line.strip())
-            print("Publishing:", data)
-            client.publish(TOPIC, json.dumps(data))
+    try:
+        with open(FILE_PATH, "r") as f:
+            f.seek(0, 2)  # Go to end (like tail -f)
 
-        except Exception as e:
-            print("Error:", e)
+            while True:
+                line = f.readline()
+
+                if not line:
+                    await asyncio.sleep(1)
+                    continue
+
+                try:
+                    data = json.loads(line.strip())
+                    print("Publishing:", data)
+                    client.publish(TOPIC, json.dumps(data))
+
+                except Exception as e:
+                    print("Error:", e)
+
+    finally:
+        await client.disconnect()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

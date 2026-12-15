@@ -9,8 +9,7 @@ from pathlib import Path
 SESSION = "TempHumMon"
 SCRIPT_DIR = Path(__file__).resolve().parent
 MAIN_DIR = str(SCRIPT_DIR / 'scripts/main.py')
-print(MAIN_DIR)
-
+#print(MAIN_DIR)
 
 def check_publisher():
     return subprocess.run(["pgrep", "-f", "sensor_publisher"], stdout=subprocess.DEVNULL).returncode == 0
@@ -41,12 +40,13 @@ if __name__ == "__main__":
 
     publisher_active = check_publisher()
     if not publisher_active:
-        subprocess.Popen([sys.executable, "scripts.sensor_publisher.py"],
+        proc = subprocess.Popen([sys.executable, "scripts/sensor_publisher.py"],
         stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         start_new_session=True
         )
+        print("Successfully started sensor_publisher.py")
 
     else:
         print("Detected running instance of sensor_publisher.py. Will not start another one.")
