@@ -72,8 +72,8 @@ if __name__ == "__main__":
         subprocess.run([sys.executable, str(SCRIPT_DIR / 'TempHumMon.py')], check=True)
 
     
-    launch_publisher = check_publisher()
-    if launch_publisher:
+    publisher_active = check_publisher()
+    if not publisher_active:
         subprocess.Popen([sys.executable, "scripts.sensor_publisher.py"],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
